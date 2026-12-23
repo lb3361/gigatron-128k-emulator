@@ -217,6 +217,51 @@
             ]
         },
         {
+            "name": "Denjhang's games",
+            "programs": [
+                {
+                    "directory": "denjhang/contra",
+                    "rom": "compact.rom",
+                    "gt1": "contra-plus.gt1",
+                    "screenshot": "screenshot.png",                    
+                    "name": "Contra+",
+                    "description": "denjhang"
+                },
+                {
+                    "directory": "denjhang/kungfu",
+                    "rom" : "/programs/roms/dev128k7s8/dev128k7s8.rom",
+                    "gt1": "kungfu.gt1",
+                    "screenshot": "screenshot.png",                    
+                    "name": "KungFu",
+                    "description": "denjhang"
+                },
+                {
+                    "directory": "denjhang/volleyball",
+                    "rom" : "/programs/roms/dev128k7s8/dev128k7s8.rom",
+                    "gt1": "volleyball.gt1",
+                    "screenshot": "screenshot.png",                    
+                    "name": "VolleyBall",
+                    "description": "denjhang"
+                },
+                {
+                    "directory": "denjhang/aleste",
+                    "rom" : "/programs/roms/dev128k7s8/dev128k7s8.rom",
+                    "gt1": "aleste.gt1",
+                    "screenshot": "screenshot.png",                    
+                    "name": "Aleste",
+                    "description": "denjhang"
+                },
+                {
+                    "directory": "denjhang/pt3player",
+                    "rom" : "/programs/roms/dev128k7s8/dev128k7s8.rom",
+                    "gt1": "mmcm-2001-01.gt1",
+                    "screenshot": "screenshot.png",                    
+                    "name": "MMCM2001",
+                    "description": "denjhang"
+                }
+            ]
+        },
+        {
             "name" : "Fractals",
             "programs": [
                 {
