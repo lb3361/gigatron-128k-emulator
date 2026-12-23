@@ -1,4 +1,19 @@
 
+const {
+    Observable,
+    EMPTY,
+} = rxjs;
+
+const {
+    concatMap,
+    concatAll,
+} = rxjs.operators;
+
+const {
+    fromFetch
+} = rxjs.fetch;
+
+
 const ACTION_WAIT = 0;
 const ACTION_RECV = 1;
 const ACTION_SEND = 2;
@@ -14,6 +29,7 @@ const CTX_WRITE   = 6;
 const CTX_WRITE1  = 7;
 const CTX_WRITEM  = 8;
 const CTX_WRITEM1 = 9;
+
 
 function crc7(b, j, c)
 {
@@ -105,7 +121,7 @@ export class Spi {
         if (vhdLabel) {
             let msg = "no SDcard"
             if (this.vhdlen > 0) {
-                let sz = this.vhdlen / 1024 / 1024;
+                let sz = Math.round(this.vhdlen / 1024 / 1024 * 100) / 100;
                 msg = `SDcard ${sz}M`;
                 if (this.vhdmounted) {
                     msg = msg + " (mounted)";
@@ -126,43 +142,51 @@ export class Spi {
         }
     }
 
-    loadvhdurl(url) {
-        let req = new XMLHttpRequest();
-        req.open('GET', url);
-        req.responseType = 'arraybuffer';
-        /* req.setRequestHeader('accept-encoding','gzip'); */
-        req.onload = (event) => {
-            if (req.status == 200) {
-                let vhd = new Uint8Array(req.response);
+    /** load vhd from observable, from file, from url.
+     */
+    loadVhdSub(obs) {
+        return obs.pipe(
+            concatMap((buffer) => {
+                let vhd = new Uint8Array(buffer);
                 this.vhd = vhd;
                 this.vhdlen = vhd.length;
                 this.vhdmounted = (vhd.length > 0);
                 this.serial += 1;
                 this.setvhdlabel();
-            }
-        };
-        req.onerror = (event) => {
-            console.log("error while reading vhd from", url);
-        };
-        req.send();
+                return EMPTY;
+            }) );
     }
-
     loadvhdfile(file) {
-        let reader = new FileReader();
-        reader.onload = (event) => {
-            let vhd = new Uint8Array(reader.result);
-            this.vhd = vhd;
-            this.vhdlen = vhd.length;
-            this.vhdmounted = (vhd.length > 0);
-            this.serial += 1;
-            this.setvhdlabel();
-        };
-        reader.onerror = (event) => {
-            console.log("error while reading vhd from", file);
-        };
-        reader.readAsArrayBuffer(file);
+        return this.loadVhdSub(this.readFile(file));
+    }
+    loadvhdurl(url) {
+        return this.loadVhdSub(fromFetch(url, {
+            selector: response => {
+                if (!response.ok)
+                    throw new Error(`${response.status} ${response.statusText}`);
+                return response.arrayBuffer();
+            }
+        }));
     }
 
+    /** read a file returning a Promise
+     * @param {File} file
+     * @return {Observable}
+     */
+    readFile(file) {
+        return Observable.create((observer) => {
+            let reader = new FileReader();
+            reader.onload = (event) => {
+                observer.next(reader.result);
+                observer.complete();
+            };
+            reader.onerror = (event) => {
+                observer.error(new Error('FileReader error'));
+            };
+            reader.readAsArrayBuffer(file);
+        });
+    }
+    
     /** enable/disable SD card emulation */
     stop() {
         this.vhdlen = 0;

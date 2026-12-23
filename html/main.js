@@ -184,9 +184,9 @@ $(function() {
 
     let spi = new Spi(cpu, 0);
 
-    spi.loadvhdurl('./sd.vhd');
+    loadVhdUrl('./sd.vhd', { quiet: true });
 
-    let gallery = new Gallery(loader, audio);
+    let gallery = new Gallery(loader, audio, gamepad, spi);
 
     muteButton.click(function() {
         audio.mute = true;
@@ -257,6 +257,40 @@ $(function() {
                 <p class="alert alert-danger">\
                     <span class="oi oi-warning"></span> ${error.message}\
                 </p>`)),
+            });
+    }
+
+    function loadVhd(file) {
+        return spi.loadvhdfile(file)
+            .subscribe({
+                error: (error) => showError($(`\
+                <p>\
+                    Could not load VHD from <code>${file.name}</code>\
+                </p>\
+                <hr>\
+                <p class="alert alert-danger">\
+                    <span class="oi oi-warning"></span> ${error.message}\
+                </p>`)),
+            });
+    }
+
+    function loadVhdUrl(url, { quiet = false } = {}) {
+        return spi.loadvhdurl(url)
+            .subscribe({
+                error: (error) => {
+                    if (quiet) {
+                        console.log(`Could not load VHD from ${url}`, error);
+                        return;
+                    }
+                    showError($(`\
+                    <p>\
+                        Could not load VHD from <code>${url}</code>\
+                    </p>\
+                    <hr>\
+                    <p class="alert alert-danger">\
+                        <span class="oi oi-warning"></span> ${error.message}\
+                    </p>`));
+                },
             });
     }
 
@@ -340,7 +374,7 @@ $(function() {
                 if (name.endsWith('.rom')) {
                     loadRom(file)
                 } else if (name.endsWith('.vhd')) {
-                    spi.loadvhdfile(file);
+                    loadVhd(file);
                 } else {
                     loadGt1(file);
                 }
@@ -370,8 +404,7 @@ $(function() {
                     if (name.endsWith('.rom')) {
                         loadRom(file);
                     } else if (name.endsWith('.vhd')) {
-                        spi.loadvhdfile(file);
-                        setVhdLabel();
+                        loadVhd(file);
                     } else {
                         loadGt1(file);
                     }

@@ -75,7 +75,11 @@ export class Loader {
      */
     loadUrl(url) {
         return this.loadSub(fromFetch(url, {
-            selector: response => response.arrayBuffer()
+            selector: response => {
+                if (!response.ok)
+                    throw new Error(`${response.status} ${response.statusText}`);
+                return response.arrayBuffer();
+            }
         }));
     }
 
@@ -110,7 +114,11 @@ export class Loader {
      */
     loadRomUrl(url) {
         return this.loadRomSub(fromFetch(url, {
-            selector: response => response.arrayBuffer()
+            selector: response => {
+                if (!response.ok)
+                    throw new Error(`${response.status} ${response.statusText}`);
+                return response.arrayBuffer();
+            }
         }));
     }
 

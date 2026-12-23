@@ -67,6 +67,14 @@
                     "screenshot": "screenshot.png",
                     "name": "Ant11",
                     "description": "gawater"
+                },
+                {
+                    "directory": "demos/zoomrotator",
+                    "rom" : "/programs/roms/dev7/dev7.rom",
+                    "gt1": "zoomrotator.gt1",
+                    "screenshot": "screenshot.png",
+                    "name": "ZoomRotator",
+                    "description": "PhiBrizzo"
                 }
             ]
         },
@@ -223,7 +231,7 @@
                     "directory": "denjhang/contra",
                     "rom": "compact.rom",
                     "gt1": "contra-plus.gt1",
-                    "screenshot": "screenshot.png",                    
+                    "screenshot": "screenshot.png",
                     "name": "Contra+",
                     "description": "denjhang"
                 },
@@ -231,7 +239,7 @@
                     "directory": "denjhang/kungfu",
                     "rom" : "/programs/roms/dev128k7s8/dev128k7s8.rom",
                     "gt1": "kungfu.gt1",
-                    "screenshot": "screenshot.png",                    
+                    "screenshot": "screenshot.png",
                     "name": "KungFu",
                     "description": "denjhang"
                 },
@@ -239,7 +247,7 @@
                     "directory": "denjhang/volleyball",
                     "rom" : "/programs/roms/dev128k7s8/dev128k7s8.rom",
                     "gt1": "volleyball.gt1",
-                    "screenshot": "screenshot.png",                    
+                    "screenshot": "screenshot.png",
                     "name": "VolleyBall",
                     "description": "denjhang"
                 },
@@ -247,15 +255,24 @@
                     "directory": "denjhang/aleste",
                     "rom" : "/programs/roms/dev128k7s8/dev128k7s8.rom",
                     "gt1": "aleste.gt1",
-                    "screenshot": "screenshot.png",                    
-                    "name": "Aleste",
+                    "screenshot": "screenshot.png",
+                    "name": "Aleste-1",
+                    "description": "denjhang"
+                },
+                {
+                    "directory": "denjhang/karateka",
+                    "rom" : "/programs/roms/dev128k7s8/dev128k7s8.rom",
+                    "gt1": "karateka-sd.gt1",
+                    "vhd": "sd.vhd",
+                    "screenshot": "screenshot.png",
+                    "name": "Karateka",
                     "description": "denjhang"
                 },
                 {
                     "directory": "denjhang/pt3player",
                     "rom" : "/programs/roms/dev128k7s8/dev128k7s8.rom",
                     "gt1": "mmcm-2001-01.gt1",
-                    "screenshot": "screenshot.png",                    
+                    "screenshot": "screenshot.png",
                     "name": "MMCM2001",
                     "description": "denjhang"
                 }

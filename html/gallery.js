@@ -18,6 +18,8 @@ export class Gallery {
     constructor(loader, audio, gamepad, spi) {
         this.loader = loader;
         this.audio = audio;
+        this.gamepad = gamepad;
+        this.spi = spi;
         this.galleryData = null;
         this.loaded = false;
     }
@@ -64,11 +66,15 @@ export class Gallery {
         const muted = this.audio.mute;
         const audiobits = program.audiobits || 4;
         this.audio.audiobits = audiobits;
-        // Resolve rom and gt1
+        // Resolve rom, vhd and gt1
         const romPath = this.resolvePath(program, 'rom', '/gigatron.rom');
+        const vhdPath = this.resolvePath(program, 'vhd', null);
         const gt1Path = this.resolvePath(program, 'gt1', null);
         // Sequence
         let obs = this.loader.loadRomUrl(romPath);
+        if (vhdPath)
+            obs = concat(obs,
+                         this.spi.loadvhdurl(vhdPath));
         if (gt1Path)
             obs = concat(obs,
                          defer(() => {
