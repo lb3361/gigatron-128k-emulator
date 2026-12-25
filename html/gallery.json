@@ -262,8 +262,7 @@
                 {
                     "directory": "denjhang/karateka",
                     "rom" : "/programs/roms/dev128k7s8/dev128k7s8.rom",
-                    "gt1": "karateka-sd.gt1",
-                    "vhd": "sd.vhd",
+                    "gt1": "karateka.gt1",
                     "screenshot": "screenshot.png",
                     "name": "Karateka",
                     "description": "denjhang"

@@ -12,6 +12,7 @@ export class Audio {
         this.cpu = cpu;
         let context = this.context = new AudioContext();
 
+        this.peak = 0;
         this.mute = false;
         this.volume = 0.33;
         this.cycle = 0;
@@ -19,22 +20,46 @@ export class Audio {
         this.alpha = 0.99;
         this.scheduled = 0;
         this.full = false;
+        this.underruns = 0;
+        this.droppedSamples = 0;
+        this.maxInterval = 0;
 	this.audiobits = audiobits
 
-        let numSamples = Math.floor(SAMPLES_PER_SECOND / 50);
+        // Schedule at the device rate so adjacent chunks need no independent
+        // 44.1 -> 48 kHz resampling at their boundaries.
+        this.rate = context.sampleRate || SAMPLES_PER_SECOND;
+        this.lastTime = null;
+        this.running = false;
+        let numSamples = Math.round(this.rate / 50);
         this.buffers = [];
         for (let i = 0; i < 8; i++) {
             let buffer = context.createBuffer(1,
                 numSamples,
-                SAMPLES_PER_SECOND);
+                this.rate);
             this.buffers.push(buffer);
         }
 	let duration = this.buffers[0].duration;
         this.headBufferIndex = 0;
         this.tailBufferIndex = 0;
-        this.headTime = this.tailTime = this.context.currentTime + 4*duration;
+        this.headTime = this.tailTime = this.context.currentTime + 4 * duration;
         this.channelData = this.buffers[0].getChannelData(0);
         this.sampleIndex = 0;
+    }
+
+    // Keep the same object for the monitor and CPU loop. A new device can
+    // have a different sample rate, so recreate the entire buffer pool.
+    restart() {
+        const previous = this.context;
+        const next = new Audio(this.cpu, this.audiobits);
+        next.volume = this.volume;
+        next.mute = this.mute;
+        Object.assign(this, next);
+        if (previous.state !== 'closed') previous.close().catch(console.warn);
+        const source = this.context.createBufferSource();
+        source.buffer = this.context.createBuffer(1, 1, this.rate);
+        source.connect(this.context.destination);
+        source.start(0);
+        return this.context.resume();
     }
 
     /** drain completed head buffers */
@@ -69,12 +94,15 @@ export class Audio {
 
         /* if the tail can't keep ahead of realtime, jump it to now */
         if (this.tailTime < currentTime) {
-	    /* console.log('skip %o',currentTime - this.tailTime); */
-            this.headTime = this.tailTime = currentTime + 3*buffer.duration;
+            this.underruns++;
+            this.headTime = this.tailTime = currentTime + 3 * buffer.duration;
             this.headBufferIndex = tailBufferIndex;
             scheduled = 0;
         }
+        this.peak = 0;
         if (!this.mute) {
+            for (const value of this.channelData) 
+                this.peak = Math.max(this.peak, Math.abs(value));
             let source = context.createBufferSource();
             source.buffer = buffer;
             source.connect(context.destination);
@@ -95,24 +123,18 @@ export class Audio {
 
     /** advance simulation by one tick */
     tick() {
-        this.cycle += SAMPLES_PER_SECOND;
+        this.cycle += this.rate;
         if (this.cycle >= this.cpu.hz) {
             this.cycle -= this.cpu.hz;
-	    if (! this.full) {
-		let sample;
-		if (this.audiobits >= 8) {
-		    sample = (this.cpu.outx >> 0) / 128;
-		} else if (this.audiobits >= 6) {
-		    sample = (this.cpu.outx >> 2) / 32;
-		} else {
-		    sample = (this.cpu.outx >> 4) / 8;
-		}
-		this.bias = (this.alpha * this.bias) + ((1 - this.alpha) * sample);
-		sample = (sample - this.bias) * this.volume;
-		this.channelData[this.sampleIndex++] = sample;
-		if (this.sampleIndex == this.channelData.length)
-                    this._flushChannelData();
+            if (this.full) {
+                this.droppedSamples++;
+                return;
             }
+            const shift = this.audiobits >= 8 ? 0 : this.audiobits >= 6 ? 2 : 4;
+            const sample = (this.cpu.outx >> shift) / (128 >> shift);
+            this.bias = this.alpha * this.bias + (1 - this.alpha) * sample;
+            this.channelData[this.sampleIndex++] = (sample - this.bias) * this.volume;
+            if (this.sampleIndex === this.channelData.length) this._flushChannelData();
         }
     }
 }

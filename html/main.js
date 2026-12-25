@@ -85,6 +85,22 @@ $(function() {
     // jQuery targets of current touches indexed by touch identifier
     let $touchTargets = {};
 
+    // Mouseup can land outside the SVG, or the window can lose focus
+    // before the operating system sends a release. Clear the visual state
+    // and forward releases through the same path as a normal mouseup.
+    function releaseButtons() {
+        $('.gamepad-btn.pressed').trigger('mouseup');
+        $touchTargets = {};
+    }
+    window.addEventListener('blur', releaseButtons);
+    window.addEventListener('pagehide', releaseButtons);
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) releaseButtons();
+    });
+    window.addEventListener('mouseup', event => {
+        if (event.button === 0 && !Object.keys($touchTargets).length) releaseButtons();
+    });
+
     // track touches within the fc30 and map them to mouse events
     $('.gamepad')
         .on('touchstart', (event) => {
@@ -107,8 +123,8 @@ $(function() {
                 let $currTarget = $(document.elementFromPoint(
                         touch.clientX, touch.clientY))
                     .filter('.gamepad-btn');
-                if ($prevTarget.get(0) != $currTarget.get(0)) {
-                    $prevTarget.trigger('mouseup');
+                if ($prevTarget && $prevTarget.get(0) != $currTarget.get(0)) {
+                    $prevTarget?.trigger('mouseup');
                     $touchTargets[touch.identifier] = $currTarget;
                     $currTarget.trigger('mousedown');
                     if ($currTarget.length > 0 && navigator.vibrate) {

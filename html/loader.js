@@ -149,28 +149,40 @@ export class Loader {
         let channels = 0x3;
         let offset = 0;
         let execaddr = 0x200;
+	let bank3;
         while (true) {
+            if (offset + 3 > data.byteLength) 
+                throw new Error('Truncated GT1 header');
             let addr = data.getUint16(offset);
             offset += 2;
             let size = data.getUint8(offset);
             offset += 1;
             size = (size == 0) ? 256 : size;
-            if (!(((addr >> 8) - 1) & 0xfc) &&
-                !(((addr & 0xff) + size + 1) & 0xfe) )
+            if (offset + size > data.byteLength || addr + size > 65536)
+                throw new Error('Invalid GT1 segment');
+            if (!(((addr >> 8) - 1) & 0xfc) && !(((addr & 0xff) + size + 1) & 0xfe) )
                 channels = 0;
-            for (let i = 0; i < size; i++) {
-                this.cpu.ram[addr] = data.getUint8(offset);
-                offset += 1;
-                addr += 1;
-            }
-            if (offset >= data.byteLength) {
+   	    this.cpu.ram.set(new Uint8Array(data.buffer, data.byteOffset + offset, size), addr);
+            offset += size;
+            addr += size
+            if (offset + 3 > data.byteLength) 
                 break;
-            }
             if (data.getUint8(offset) == 0) {
                 execaddr = data.getUint16(offset + 1);
+                offset += 3
+                // bank3 loader -- nonstandard
+                if (offset + 4 + 32768 == data.byteLength && data.getUint32(offset) === 0x47544233) {
+                    bank3 = new Uint8Array(data.buffer, data.byteOffset + offset + 4, 32768);
+                    offset += 4 + 32768;
+                  }
                 break;
             }
         }
+        // Banks
+        if (offset < data.byteLength)
+            console.log("excess data after gt1 file");
+        if (bank3 && this.cpu.ram.length >= 131072) 
+            this.cpu.ram.set(bank3, 0x18000);
         // Set channelMask
         this.cpu.ram[0x21] |= channels;
         // Zero exec address loops forever
