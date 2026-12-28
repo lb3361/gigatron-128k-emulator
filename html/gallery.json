@@ -4,10 +4,10 @@
             "name": "Current Roms",
             "programs": [
                 {
-                    "directory": "roms/dev128k7",
-                    "rom": "dev128k7.rom",
+                    "directory": "roms/dev7e",
+                    "rom": "dev7e.rom",
                     "screenshot": "screenshot.png",
-                    "name": "dev7 for 128K Gigatron",
+                    "name": "dev7e (>=128k)",
                     "description": "lb3361"
                 },
                 {
@@ -25,10 +25,10 @@
                     "description": "at67"
                 },
                 {
-                    "directory": "roms/dev128k7s8",
-                    "rom": "dev128k7s8.rom",
+                    "directory": "roms/dev7s",
+                    "rom": "dev7s.rom",
                     "screenshot": "screenshot.png",
-                    "name": "dev7 with 8 bits sound",
+                    "name": "dev7s (8-bits sound)",
                     "description": "lb3361",
                     "audiobits": 8
                 },
@@ -36,7 +36,7 @@
                     "directory": "roms/dev7",
                     "rom": "dev7.rom",
                     "screenshot": "screenshot.png",
-                    "name": "dev7 for regular Gigatron",
+                    "name": "dev7 (generic)",
                     "description": "lb3361"
                 }
             ]
@@ -237,7 +237,7 @@
                 },
                 {
                     "directory": "denjhang/kungfu",
-                    "rom" : "/programs/roms/dev128k7s8/dev128k7s8.rom",
+                    "rom" : "/programs/roms/dev7s/dev7s.rom",
                     "gt1": "kungfu.gt1",
                     "screenshot": "screenshot.png",
                     "name": "KungFu",
@@ -245,7 +245,7 @@
                 },
                 {
                     "directory": "denjhang/volleyball",
-                    "rom" : "/programs/roms/dev128k7s8/dev128k7s8.rom",
+                    "rom" : "/programs/roms/dev7s/dev7s.rom",
                     "gt1": "volleyball.gt1",
                     "screenshot": "screenshot.png",
                     "name": "VolleyBall",
@@ -253,7 +253,7 @@
                 },
                 {
                     "directory": "denjhang/aleste",
-                    "rom" : "/programs/roms/dev128k7s8/dev128k7s8.rom",
+                    "rom" : "/programs/roms/dev7s/dev7s.rom",
                     "gt1": "aleste.gt1",
                     "screenshot": "screenshot.png",
                     "name": "Aleste-1",
@@ -261,7 +261,7 @@
                 },
                 {
                     "directory": "denjhang/karateka",
-                    "rom" : "/programs/roms/dev128k7s8/dev128k7s8.rom",
+                    "rom" : "/programs/roms/dev7s/dev7s.rom",
                     "gt1": "karateka.gt1",
                     "screenshot": "screenshot.png",
                     "name": "Karateka",
@@ -269,7 +269,7 @@
                 },
                 {
                     "directory": "denjhang/pt3player",
-                    "rom" : "/programs/roms/dev128k7s8/dev128k7s8.rom",
+                    "rom" : "/programs/roms/dev7s/dev7s.rom",
                     "gt1": "mmcm-2001-01.gt1",
                     "screenshot": "screenshot.png",
                     "name": "MMCM2001",
@@ -327,7 +327,7 @@
                 {
                     "directory": "audio/music",
                     "gt1": "music.gt1",
-                    "rom" : "/programs/roms/dev128k7s8/dev128k7s8.rom",
+                    "rom" : "/programs/roms/dev7s/dev7s.rom",
                     "audiobits": 8,
                     "screenshot": "screenshot.png",
                     "name": "Music (glcc, 8bits)",
@@ -336,7 +336,7 @@
                 {
                     "directory": "audio/musicgbas",
                     "gt1": "Music64k_ROMv5a.gt1",
-                    "rom" : "/programs/roms/dev128k7s8/dev128k7s8.rom",
+                    "rom" : "/programs/roms/dev7s/dev7s.rom",
                     "audiobits": 8,
                     "screenshot": "screenshot.png",
                     "name": "Music64K (gbas, 8bits)",
@@ -345,7 +345,7 @@
                 {
                     "directory": "audio/soundfx",
                     "gt1": "SndFx.gt1",
-                    "rom" : "/programs/roms/dev128k7s8/dev128k7s8.rom",
+                    "rom" : "/programs/roms/dev7s/dev7s.rom",
                     "audiobits": 8,
                     "screenshot": "screenshot.png",
                     "name": "SndFx (gbas, 8bits)",
